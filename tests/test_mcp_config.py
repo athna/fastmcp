@@ -668,6 +668,22 @@ def test_remote_config_max_sse_event_size_passthrough():
     assert transport.max_sse_event_size == 4 * 1024 * 1024
 
 
+def test_remote_config_keep_open_on_network_error_passthrough():
+    """keep_open_on_network_error is forwarded to StreamableHttpTransport."""
+    server = RemoteMCPServer(url="http://localhost:8000")
+    assert server.keep_open_on_network_error is False
+    transport = server.to_transport()
+    assert isinstance(transport, StreamableHttpTransport)
+    assert transport.keep_open_on_network_error is False
+
+    server = RemoteMCPServer(
+        url="http://localhost:8000", keep_open_on_network_error=True
+    )
+    transport = server.to_transport()
+    assert isinstance(transport, StreamableHttpTransport)
+    assert transport.keep_open_on_network_error is True
+
+
 def test_parse_remote_config_with_transport():
     config = {
         "mcpServers": {

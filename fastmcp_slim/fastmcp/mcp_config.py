@@ -290,6 +290,11 @@ class RemoteMCPServer(BaseModel):
     transport. Defaults to 1 MiB. None disables the limit. Ignored for SSE
     transport."""
 
+    keep_open_on_network_error: bool = False
+    """Keep the streamable HTTP session open after a network error on a
+    request, instead of closing it and failing every other request in
+    flight. Ignored for SSE transport."""
+
     # Metadata
     description: str | None = None  # Human-readable server description
     icon: str | None = None  # Icon path or URL for UI display
@@ -357,6 +362,7 @@ class RemoteMCPServer(BaseModel):
                 headers=self.headers,
                 auth=self._resolve_auth(),
                 max_sse_event_size=self.max_sse_event_size,
+                keep_open_on_network_error=self.keep_open_on_network_error,
             )
 
 
